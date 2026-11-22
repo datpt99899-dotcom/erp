@@ -1,0 +1,11 @@
+<div class="tieu-de-trang"><div><div class="duong-dan-con">Kế toán</div><h1>Bút toán</h1></div>
+  <?php if (XacThuc::co_quyen('ke_toan.tao')): ?><a class="nut nut-chinh" href="<?= e(url('/ke-toan/but-toan/tao-moi')) ?>">Thêm bút toán</a><?php endif; ?></div>
+<div class="the"><form method="get" action="<?= e(url('/ke-toan/but-toan')) ?>" data-tu-gui><div class="luoi luoi-3">
+  <div class="truong"><label>Từ ngày</label><input type="date" name="tu" value="<?= e($tu) ?>"></div><div class="truong"><label>Đến ngày</label><input type="date" name="den" value="<?= e($den) ?>"></div>
+  <div class="truong"><label>Hiển thị</label><select name="nguon"><option value="">Tất cả (gồm bút toán tự sinh)</option><option value="thu_cong" <?= $chi_tay ? 'selected' : '' ?>>Chỉ bút toán nhập tay</option></select></div></div>
+  <button class="nut nut-nho nut-chinh" type="submit">Xem</button></form></div>
+<?php foreach ($bt as $b): ?><div class="the"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong><?= e($b['so']) ?></strong> · <?= e(ngay($b['ngay'])) ?> <?= $b['nguon'] === 'thu_cong' ? huy_hieu('Nhập tay', 'vang') : huy_hieu('Tự sinh', 'xam') ?><div class="chu-phu nho"><?= e((string) $b['dien_giai']) ?></div></div>
+  <?php if ($b['nguon'] === 'thu_cong' && XacThuc::co_quyen('ke_toan.xoa')): ?><div><?= nut_post('/ke-toan/but-toan/' . (int) $b['id'] . '/xoa', 'Xóa', 'nut nut-nho nut-nguy-hiem', 'Xóa bút toán ' . $b['so'] . '?') ?></div><?php endif; ?></div>
+  <table class="bang"><tbody><?php foreach ($dong[(int) $b['id']] ?? [] as $d): ?><tr><td style="<?= (float) $d['co'] > 0 ? 'padding-left:32px' : '' ?>"><?= e($d['ma'] . ' ' . $d['ten']) ?></td><td class="so" style="width:140px"><?= (float) $d['no'] > 0 ? tien($d['no'], false) : '' ?></td><td class="so" style="width:140px"><?= (float) $d['co'] > 0 ? tien($d['co'], false) : '' ?></td></tr><?php endforeach; ?></tbody></table></div>
+<?php endforeach; if (!$bt): ?><div class="the"><p class="chu-phu">Không có bút toán trong kỳ.</p></div><?php endif; ?>
+<p class="chu-phu nho">Hiển thị tối đa 300 bút toán mới nhất trong kỳ. Bút toán tự sinh luôn khớp chứng từ đã ghi sổ; muốn đổi hãy sửa hoặc bỏ ghi sổ chứng từ gốc.</p>

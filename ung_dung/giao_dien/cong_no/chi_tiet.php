@@ -1,0 +1,18 @@
+<?php $tt = DonHangKhachMo::TRANG_THAI; $ps = 0; $thu = 0; foreach ($don as $d) { $ps += (float) $d['tong_thanh_toan']; } foreach ($dieu_chinh as $d) { $ps += $d['kieu'] === 'tang' ? (float) $d['so_tien'] : -(float) $d['so_tien']; } foreach ($phieu as $p) { $thu += $p['loai'] === 'thu' ? (float) $p['so_tien'] : -(float) $p['so_tien']; } ?>
+<div class="tieu-de-trang"><div><div class="duong-dan-con"><a href="<?= e(url('/cong-no-khach-hang')) ?>">Công nợ khách hàng</a></div><h1><?= e($kh['ten']) ?> <span class="chu-phu nho"><?= e($kh['ma']) ?></span></h1></div>
+  <?php if (XacThuc::co_quyen('phieu_thu_chi.tao')): ?><a class="nut nut-chinh" href="<?= e(url('/phieu-thu-chi/tao-moi?loai=thu')) ?>">Lập phiếu thu</a><?php endif; ?></div>
+<div class="the"><div class="luoi luoi-3">
+  <div><span class="chu-phu nho">Phát sinh</span><div style="font-size:1.2rem;font-weight:600"><?= tien($ps) ?></div></div>
+  <div><span class="chu-phu nho">Đã thu</span><div style="font-size:1.2rem;font-weight:600"><?= tien($thu) ?></div></div>
+  <div><span class="chu-phu nho">Còn nợ</span><div style="font-size:1.2rem;font-weight:600"><?= tien($ps - $thu) ?></div></div></div>
+  <h3>Đơn hàng</h3><div class="cuon-bang"><table class="bang"><thead><tr><th>Số</th><th>Ngày</th><th>Đến hạn</th><th>Trạng thái</th><th class="so">Giá trị</th><th class="so">Đã thu</th><th class="so">Còn lại</th><th></th></tr></thead><tbody>
+  <?php foreach ($don as $d): $con = round((float) $d['tong_thanh_toan'] - (float) $d['da_thu'], 2); $qh = $con > 0.004 && $d['ngay_den_han'] < date('Y-m-d'); ?>
+    <tr><td><a href="<?= e(url('/don-hang-khach/' . $d['id'])) ?>"><?= e($d['so']) ?></a></td><td><?= e(ngay($d['ngay'])) ?></td><td><?= e(ngay($d['ngay_den_han'])) ?><?= $qh ? ' ' . huy_hieu('Quá hạn', 'do') : '' ?></td>
+      <td><?= huy_hieu($tt[$d['trang_thai']][0], $tt[$d['trang_thai']][1]) ?></td><td class="so"><?= tien($d['tong_thanh_toan'], false) ?></td><td class="so"><?= tien($d['da_thu'], false) ?></td><td class="so"><?= $con > 0.004 ? tien($con, false) : '' ?></td>
+      <td><?php if ($con > 0.004 && XacThuc::co_quyen('phieu_thu_chi.tao')): ?><a class="nut nut-nho" href="<?= e(url('/phieu-thu-chi/tao-moi?loai=thu&don_hang_id=' . $d['id'])) ?>">Thu tiền</a><?php endif; ?></td></tr>
+  <?php endforeach; if (!$don): ?><tr><td colspan="8" class="rong-trong">Chưa có đơn hàng.</td></tr><?php endif; ?></tbody></table></div>
+  <h3>Phiếu thu, chi đã ghi sổ</h3><div class="cuon-bang"><table class="bang"><thead><tr><th>Số</th><th>Ngày</th><th>Loại</th><th>Đơn hàng</th><th class="so">Số tiền</th></tr></thead><tbody>
+  <?php foreach ($phieu as $p): ?><tr><td><a href="<?= e(url('/phieu-thu-chi/' . $p['id'])) ?>"><?= e($p['so']) ?></a></td><td><?= e(ngay($p['ngay'])) ?></td><td><?= $p['loai'] === 'thu' ? 'Thu' : 'Chi' ?></td><td><?= e($p['so_don']) ?></td><td class="so"><?= tien($p['so_tien'], false) ?></td></tr>
+  <?php endforeach; if (!$phieu): ?><tr><td colspan="5" class="rong-trong">Chưa có.</td></tr><?php endif; ?></tbody></table></div></div>
+<?php if (!empty($dieu_chinh)): ?><h3>Điều chỉnh công nợ</h3><div class="cuon-bang"><table class="bang"><thead><tr><th>Số</th><th>Ngày</th><th>Kiểu</th><th>Lý do</th><th class="so">Số tiền</th></tr></thead><tbody>
+  <?php foreach ($dieu_chinh as $d): ?><tr><td><a href="<?= e(url('/dieu-chinh-cong-no/' . $d['id'])) ?>"><?= e($d['so']) ?></a></td><td><?= e(ngay($d['ngay'])) ?></td><td><?= $d['kieu'] === 'tang' ? 'Tăng nợ' : 'Giảm nợ' ?></td><td><?= e($d['ly_do']) ?></td><td class="so"><?= $d['kieu'] === 'tang' ? '' : '-' ?><?= tien($d['so_tien'], false) ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>

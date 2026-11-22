@@ -1,0 +1,18 @@
+# Cấu hình và dữ liệu cục bộ — không đưa lên git
+ung_dung/cau_hinh/co_so_du_lieu.local.php
+luu_tru/da_cai_dat.lock
+luu_tru/nhat_ky/*
+luu_tru/sao_luu/*
+luu_tru/tam/*
+!luu_tru/nhat_ky/.gitkeep
+!luu_tru/sao_luu/.gitkeep
+!luu_tru/tam/.gitkeep
+!luu_tru/sao_luu/.htaccess
+!luu_tru/tam/.htaccess
+!luu_tru/nhat_ky/.htaccess
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+kiem_thu/.tmp/

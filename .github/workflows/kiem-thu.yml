@@ -1,0 +1,54 @@
+name: Kiểm thử tích hợp
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kiem-thu:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      ERP_URL: http://127.0.0.1:8080
+      ERP_DB_HOST: 127.0.0.1
+      ERP_DB_USER: root
+      ERP_DB_PASS: root
+      ERP_APP_DB_USER: erp
+      ERP_APP_DB_PASS: erp123
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, curl, zip, gd
+
+      - name: Kiểm tra cú pháp PHP
+        run: |
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Tạo người dùng CSDL cho ứng dụng
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "CREATE USER 'erp'@'%' IDENTIFIED BY 'erp123'; GRANT ALL ON *.* TO 'erp'@'%'; FLUSH PRIVILEGES;"
+
+      - name: Chạy máy chủ web
+        run: |
+          nohup php -S 127.0.0.1:8080 -t public > /tmp/php.log 2>&1 &
+          for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+
+      - name: Chạy toàn bộ kiểm thử
+        run: bash kiem_thu/chay_tat_ca.sh
+
+      - name: Nhật ký máy chủ khi lỗi
+        if: failure()
+        run: tail -n 100 /tmp/php.log; ls -la luu_tru/nhat_ky; tail -n 50 luu_tru/nhat_ky/*.log 2>/dev/null || true

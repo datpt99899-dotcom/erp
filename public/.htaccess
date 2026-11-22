@@ -1,0 +1,10 @@
+# Mọi đường dẫn không phải tệp thật đều chuyển về index.php (cửa vào duy nhất)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Không liệt kê thư mục
+Options -Indexes
