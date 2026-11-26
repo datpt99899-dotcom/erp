@@ -9,6 +9,6 @@ G d1 "/bao-cao/so-quy?tu=2026-11-01&den=2026-11-30" >/dev/null; has "sổ quỹ 
 G a "/bao-cao/so-quy" >/dev/null; hasnt "công ty khác không thấy quỹ demo" $S/page.html "24.9"
 c=$(curl -s -b $S/j_d1 -o /dev/null -w '%{http_code}' "$B/bao-cao/so-quy?xuat=1"); eq "xuất Excel quỹ" "$c" 200
 echo "## 30b. Bảng điều khiển"
-G d1 / >/dev/null; has "thu chi 6 tháng" $S/page.html "Thu, chi 6 tháng"; has "khách nổi bật" $S/page.html "Khách hàng mua nhiều nhất"
+G d1 / >/dev/null; has "thu chi 6 tháng" $S/page.html "Thu, chi 12 tháng"; has "khách nổi bật" $S/page.html "Khách hàng mua nhiều nhất"
 eq "kinh doanh vào bảng điều khiển" "$(G k /)" 200
 ketqua

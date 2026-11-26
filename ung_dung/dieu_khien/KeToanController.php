@@ -156,6 +156,12 @@ final class KeToanController extends Controller
     }
 
     /** Số dư các tài khoản doanh thu, chi phí đến hết một ngày (sau khi dựng lại bút toán tự sinh). */
+    /** Thuế TNDN tạm tính trên lãi trước thuế của kỳ kết chuyển (lỗ thì không có thuế). */
+    public static function thue_tndn(float $lai_truoc_thue): float
+    {
+        return HachToan::thue_tndn($lai_truoc_thue, (float) CaiDatCongTy::lay('thue_suat_tndn'));
+    }
+
     private function so_du_ket_chuyen(int $ct, string $den): array
     {
         HachToan::dong_bo();
@@ -181,7 +187,8 @@ final class KeToanController extends Controller
             if (!$loi) {
                 try {
                     KhoaSo::bat_buoc($den);
-                    $id = CoSoDuLieu::giao_dich(static function () use ($ct, $den, $ds): int {
+                    $ghi_tndn = $this->nhap('ghi_tndn') === '1';
+                    $id = CoSoDuLieu::giao_dich(function () use ($ct, $den, $ds, $ghi_tndn): int {
                         $n = (int) CoSoDuLieu::lay_gia_tri("SELECT COALESCE(MAX(CAST(SUBSTRING(so, 4) AS UNSIGNED)), 0) + 1 FROM but_toan WHERE cong_ty_id = ? AND nguon = 'thu_cong'", [$ct]);
                         $bid = CoSoDuLieu::chen("INSERT INTO but_toan (cong_ty_id, so, ngay, dien_giai, nguon, nguoi_tao_id) VALUES (?, ?, ?, ?, 'thu_cong', ?)",
                             [$ct, 'BT-' . str_pad((string) $n, 6, '0', STR_PAD_LEFT), $den, 'Kết chuyển lãi (lỗ) đến hết ' . date('d.m.Y', strtotime($den)), (int) XacThuc::nguoi_dung()['id']]);
@@ -191,11 +198,20 @@ final class KeToanController extends Controller
                             CoSoDuLieu::thuc_thi('INSERT INTO but_toan_dong (cong_ty_id, but_toan_id, tai_khoan_id, no, co) VALUES (?, ?, ?, ?, ?)', [$ct, $bid, (int) $x['id'], max(-$v, 0), max($v, 0)]);
                             $lai -= $v;
                         }
-                        $k = (int) CoSoDuLieu::lay_gia_tri("SELECT id FROM tai_khoan_ke_toan WHERE cong_ty_id = ? AND ma = '421'", [$ct]);
-                        CoSoDuLieu::thuc_thi('INSERT INTO but_toan_dong (cong_ty_id, but_toan_id, tai_khoan_id, no, co) VALUES (?, ?, ?, ?, ?)', [$ct, $bid, $k, max(-$lai, 0), max($lai, 0)]);
+                        $tk = static fn(string $ma): int => (int) CoSoDuLieu::lay_gia_tri('SELECT id FROM tai_khoan_ke_toan WHERE cong_ty_id = ? AND ma = ?', [$ct, $ma]);
+                        $thue = $ghi_tndn ? self::thue_tndn($lai) : 0.0;
+                        if ($thue > 0) {
+                            // Ghi nhận chi phí thuế TNDN (821) phải nộp (3334) rồi kết chuyển 821 như các chi phí khác
+                            $dong_but = static fn(int $tai_khoan, float $no, float $co) => CoSoDuLieu::thuc_thi('INSERT INTO but_toan_dong (cong_ty_id, but_toan_id, tai_khoan_id, no, co) VALUES (?, ?, ?, ?, ?)', [$ct, $bid, $tai_khoan, $no, $co]);
+                            $dong_but($tk('821'), $thue, 0);
+                            $dong_but($tk('3334'), 0, $thue);
+                            $dong_but($tk('821'), 0, $thue);
+                            $lai -= $thue;
+                        }
+                        CoSoDuLieu::thuc_thi('INSERT INTO but_toan_dong (cong_ty_id, but_toan_id, tai_khoan_id, no, co) VALUES (?, ?, ?, ?, ?)', [$ct, $bid, $tk('421'), max(-$lai, 0), max($lai, 0)]);
                         return $bid;
                     });
-                    NhatKy::ghi('tao', 'ket_chuyen', $id, ['den' => $den]);
+                    NhatKy::ghi('tao', 'ket_chuyen', $id, ['den' => $den, 'ghi_tndn' => $ghi_tndn]);
                     Flash::thanh_cong('Đã kết chuyển lãi (lỗ) vào tài khoản 421.');
                     $this->chuyen_huong('/ke-toan/but-toan?nguon=thu_cong&tu=' . date('Y-m-01', strtotime($den)));
                 } catch (KhoLoi $e) {

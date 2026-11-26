@@ -5,6 +5,7 @@ declare(strict_types=1);
 final class XacThuc
 {
     private const LOI_CHUNG = 'Thông tin đăng nhập không đúng hoặc tài khoản không thể sử dụng.';
+    private const LOI_IP = 'Có quá nhiều lần đăng nhập sai từ địa chỉ mạng của bạn. Hãy thử lại sau ít phút.';
 
     private static bool $da_tai_nd = false;
     private static ?array $nd = null;
@@ -28,7 +29,7 @@ final class XacThuc
             'path'     => $goc === '' ? '/' : $goc,
             'httponly' => true,
             'samesite' => 'Lax',
-            'secure'   => la_https(),
+            'secure'   => la_https() || (bool) cau_hinh('bat_buoc_https', false),
         ]);
         session_start();
     }
@@ -95,6 +96,10 @@ final class XacThuc
     public static function dang_nhap(string $ma_cong_ty, string $ten_dang_nhap, string $mat_khau): array
     {
         $that_bai = ['ok' => false, 'loi' => self::LOI_CHUNG];
+        if (self::ip_bi_chan()) {
+            self::bam_gia($mat_khau);
+            return ['ok' => false, 'loi' => self::LOI_IP, 'bi_chan' => true];
+        }
         $ct = CoSoDuLieu::lay_mot('SELECT * FROM cong_ty WHERE ma_cong_ty = ?', [$ma_cong_ty]);
         $nd = $ct ? CoSoDuLieu::lay_mot(
             'SELECT * FROM nguoi_dung WHERE cong_ty_id = ? AND ten_dang_nhap = ? AND da_xoa = 0',
@@ -103,13 +108,16 @@ final class XacThuc
 
         if (!$ct || !$nd) {
             self::bam_gia($mat_khau); // giữ thời gian xử lý như nhau để không lộ công ty hoặc tài khoản có tồn tại
+            self::ghi_nhan_sai_ip();
             return $that_bai;
         }
         if (!empty($nd['khoa_den']) && strtotime((string) $nd['khoa_den']) > time()) {
             self::bam_gia($mat_khau);
+            self::ghi_nhan_sai_ip();
             return $that_bai;
         }
         if (!password_verify($mat_khau, (string) $nd['mat_khau_bam'])) {
+            self::ghi_nhan_sai_ip();
             self::ghi_nhan_sai('nguoi_dung', (int) $nd['id'], (int) $nd['so_lan_sai']);
             NhatKy::ghi('dang_nhap_sai', 'nguoi_dung', (int) $nd['id'], null, null, (int) $ct['id'], (int) $nd['id']);
             return $that_bai;
@@ -223,12 +231,18 @@ final class XacThuc
     public static function dang_nhap_he_thong(string $ten_dang_nhap, string $mat_khau): array
     {
         $that_bai = ['ok' => false, 'loi' => self::LOI_CHUNG];
+        if (self::ip_bi_chan()) {
+            self::bam_gia($mat_khau);
+            return ['ok' => false, 'loi' => self::LOI_IP, 'bi_chan' => true];
+        }
         $qt = CoSoDuLieu::lay_mot('SELECT * FROM quan_tri_vien_he_thong WHERE ten_dang_nhap = ? AND da_xoa = 0', [$ten_dang_nhap]);
         if (!$qt || (!empty($qt['khoa_den']) && strtotime((string) $qt['khoa_den']) > time())) {
             self::bam_gia($mat_khau);
+            self::ghi_nhan_sai_ip();
             return $that_bai;
         }
         if (!password_verify($mat_khau, (string) $qt['mat_khau_bam']) || !(int) $qt['dang_hoat_dong']) {
+            self::ghi_nhan_sai_ip();
             if ((int) $qt['dang_hoat_dong']) {
                 self::ghi_nhan_sai('quan_tri_vien_he_thong', (int) $qt['id'], (int) $qt['so_lan_sai']);
             }
@@ -257,6 +271,40 @@ final class XacThuc
     }
 
     // ---------------------------------------------------------------- Dùng chung
+
+    /**
+     * Giới hạn theo địa chỉ IP: quá `so_lan_sai_toi_da_theo_ip` lần đăng nhập sai trong `thoi_gian_khoa_phut` phút
+     * thì mọi lần đăng nhập từ IP đó bị từ chối (kể cả đúng mật khẩu) cho tới khi các lần sai cũ hết hạn.
+     * Chỉ tin REMOTE_ADDR, không tin X-Forwarded-For. Đặt giới hạn bằng 0 để tắt. Lỗi CSDL (chưa nâng cấp) không chặn đăng nhập.
+     */
+    private static function ip_bi_chan(): bool
+    {
+        $toi_da = (int) CaiDatHeThong::lay('so_lan_sai_toi_da_theo_ip', (string) cau_hinh('so_lan_sai_toi_da_theo_ip', 20));
+        if ($toi_da <= 0) {
+            return false;
+        }
+        $phut = max(1, (int) CaiDatHeThong::lay('thoi_gian_khoa_phut', (string) cau_hinh('thoi_gian_khoa_phut', 15)));
+        try {
+            return (int) CoSoDuLieu::lay_gia_tri(
+                'SELECT COUNT(*) FROM lan_dang_nhap_sai WHERE dia_chi_ip = ? AND ngay_tao > DATE_SUB(NOW(), INTERVAL ' . $phut . ' MINUTE)',
+                [ip_khach()]
+            ) >= $toi_da;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private static function ghi_nhan_sai_ip(): void
+    {
+        try {
+            CoSoDuLieu::thuc_thi('INSERT INTO lan_dang_nhap_sai (dia_chi_ip) VALUES (?)', [ip_khach()]);
+            if (random_int(1, 50) === 1) {
+                CoSoDuLieu::thuc_thi('DELETE FROM lan_dang_nhap_sai WHERE ngay_tao < DATE_SUB(NOW(), INTERVAL 1 DAY)');
+            }
+        } catch (\Throwable) {
+            // chưa nâng cấp cơ sở dữ liệu: bỏ qua, vẫn còn khóa theo tài khoản
+        }
+    }
 
     private static function ghi_nhan_sai(string $bang, int $id, int $so_lan_sai_cu): void
     {

@@ -179,6 +179,7 @@
 
   // ---------- Bảng nhập nhiều dòng (thêm/xóa dòng) ----------
   document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-in-trang]')) { window.print(); return; }
     var them = e.target.closest('[data-them-dong]');
     if (them) {
       var bang = $(them.getAttribute('data-them-dong')), mau = $(them.getAttribute('data-mau'));

@@ -193,7 +193,20 @@ table.bang{width:100%;border-collapse:collapse}
   #thanh-ben{width:58px} #thanh-ben .nhan,#thanh-ben .thuong-hieu .ten,#thanh-ben .mui{display:none} #menu-lon{left:58px}
   .bo-cuc-ds{flex-direction:column} .bo-loc{width:100%}
 }
-@media print{#thanh-ben,#dau-trang,.thanh-cong-cu,.bo-loc,.hang-nut{display:none!important}.tab-noi-dung{display:block!important}}
+.chi-khi-in{display:none}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+  #thanh-ben,#dau-trang,.thanh-cong-cu,.bo-loc,.hang-nut,.nut,.duong-dan-con{display:none!important}
+  .tab-noi-dung{display:block!important}
+  html,body{height:auto;background:#fff;color:#000}
+  #khung-chinh,#vung-tab{display:block;overflow:visible!important;height:auto}
+  .cuon-bang{overflow:visible!important}
+  .bo-cuc-ds{display:block}
+  .chi-khi-in{display:block;font-weight:600;margin:0 0 8px}
+  table.bang{width:100%;font-size:11px}
+  thead{display:table-header-group}
+  tr{break-inside:avoid}
+}
 
 /* Đơn hàng: bảng tổng và ô nhập trong dòng */
 .tong-don{width:auto;margin-left:auto;min-width:320px}
@@ -201,3 +214,19 @@ table.bang{width:100%;border-collapse:collapse}
 #bang-dong input[type=text]{width:100%;min-width:70px}
 #bang-dong input.so{text-align:right}
 a.the-chi-so{display:block;color:inherit;text-decoration:none} a.the-chi-so:hover{box-shadow:0 2px 8px rgba(0,0,0,.12)}
+
+/* Biểu đồ SVG (dịch vụ BieuDo) */
+:root{--bd0:var(--do);--bd1:var(--xanh);--bd2:var(--vang);--bd3:#3A6EA5;--bd4:#7B5EA7;--bd5:#8B8286}
+.bieu-do{display:block;width:100%;height:auto;max-height:290px}
+.bd-m0{fill:var(--bd0)}.bd-m1{fill:var(--bd1)}.bd-m2{fill:var(--bd2)}.bd-m3{fill:var(--bd3)}.bd-m4{fill:var(--bd4)}.bd-m5{fill:var(--bd5)}
+.bd-s0{stroke:var(--bd0)}.bd-s1{stroke:var(--bd1)}.bd-s2{stroke:var(--bd2)}.bd-s3{stroke:var(--bd3)}.bd-s4{stroke:var(--bd4)}.bd-s5{stroke:var(--bd5)}
+.bd-b0{background:var(--bd0)}.bd-b1{background:var(--bd1)}.bd-b2{background:var(--bd2)}.bd-b3{background:var(--bd3)}.bd-b4{background:var(--bd4)}.bd-b5{background:var(--bd5)}
+.bd-luoi{stroke:var(--vien);stroke-width:1;stroke-dasharray:3 3}.bd-truc{stroke:var(--chu-phu);stroke-width:1}
+.bd-chu{font-size:12px;fill:var(--chu-phu);font-family:inherit}.bd-trai{text-anchor:end}.bd-giua{text-anchor:middle}.bd-lon{font-size:15px;font-weight:700;fill:var(--chu)}
+.bieu-do rect:hover,.bieu-do circle:hover{opacity:.82}
+.bd-chu-giai{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--chu-phu);margin:6px 0 0;padding:0;list-style:none}
+.bd-o{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:baseline}
+.bd-banh{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.bd-vong{width:160px;flex:0 0 160px}
+.bd-doc{flex:1;min-width:150px;flex-direction:column;flex-wrap:nowrap;gap:5px}.bd-doc li{display:flex;align-items:center;gap:0;color:var(--chu)}.bd-doc .bd-ten{flex:1}.bd-doc .so{color:var(--chu-phu)}
+@media (prefers-color-scheme:dark){.bd-chu{fill:#c9bfc3}.bd-lon{fill:#f3eef0}}
+.the-chi-so .gia-tri{overflow-wrap:normal;white-space:nowrap;font-size:clamp(18px,2.1vw,26px)}

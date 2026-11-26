@@ -8,14 +8,14 @@ Hệ thống là một ứng dụng PHP theo mô hình MVC tự dựng, không d
 flowchart TB
     TD["Trình duyệt<br/>HTML + CSS + JS thuần"] -->|HTTP| FC["public/index.php<br/>front controller"]
     FC --> KD["loi/khoi_dong.php<br/>nạp lớp, phiên, xử lý lỗi"]
-    KD --> RT["Router<br/>cau_hinh/tuyen.php (374 tuyến)"]
+    KD --> RT["Router<br/>cau_hinh/tuyen.php (375 tuyến)"]
     RT --> MW{{"Kiểm tra: đăng nhập, khu vực,<br/>CSRF, quyền, hạn dùng gói"}}
     MW --> CT["Controller<br/>ung_dung/dieu_khien (48 lớp)"]
     CT --> DV["Dịch vụ<br/>ung_dung/dich_vu<br/>HachToan, TonKho, TinhLuong, KhoaSo..."]
     CT --> MH["Model<br/>ung_dung/mo_hinh"]
     DV --> MH
     MH --> CS["CoSoDuLieu (PDO)<br/>truy vấn tham số hóa, giao dịch"]
-    CS --> DB[("MySQL / MariaDB<br/>87 bảng")]
+    CS --> DB[("MySQL / MariaDB<br/>88 bảng")]
     CT --> VW["View PHP<br/>ung_dung/giao_dien"]
     VW --> TD
 ```

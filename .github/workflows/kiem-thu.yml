@@ -1,4 +1,4 @@
-name: Kiểm thử tích hợp
+name: Kiểm thử
 
 on:
   push:
@@ -36,6 +36,9 @@ jobs:
       - name: Kiểm tra cú pháp PHP
         run: |
           find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Kiểm thử đơn vị (phép tính thuần, không cần CSDL)
+        run: php kiem_thu/don_vi/chay.php
 
       - name: Tạo người dùng CSDL cho ứng dụng
         run: |

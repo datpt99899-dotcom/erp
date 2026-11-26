@@ -2,7 +2,7 @@
 
 Bộ kiểm thử là **kiểm thử tích hợp đầu cuối** viết bằng bash, curl và mysql: chạy hệ thống thật, đăng nhập như người dùng, gửi biểu mẫu qua HTTP, rồi kiểm tra cả nội dung trang trả về lẫn số liệu trong CSDL. Không cần framework kiểm thử.
 
-Kết quả lần chạy gần nhất trên bản này: **1.231 kiểm tra đạt, 0 trượt** (39 bộ). Mỗi lần đẩy mã hoặc mở pull request, GitHub Actions (`.github/workflows/kiem-thu.yml`) dựng MariaDB, cài hệ thống sạch và chạy lại toàn bộ.
+Kết quả lần chạy gần nhất trên bản này: **1.456 kiểm tra đạt, 0 trượt** (44 bộ tích hợp + bộ đơn vị 102 kiểm tra, chạy bằng `php kiem_thu/don_vi/chay.php`, không cần CSDL). Mỗi lần đẩy mã hoặc mở pull request, GitHub Actions (`.github/workflows/kiem-thu.yml`) dựng MariaDB, cài hệ thống sạch và chạy lại toàn bộ.
 
 ## Cách chạy
 
@@ -69,6 +69,12 @@ Biến môi trường: `ERP_URL` (mặc định `http://127.0.0.1:8080`), `ERP_D
 | p36 | Tìm nhanh toàn hệ thống |
 | p39 | Gợi ý số tiền nộp thuế |
 | p40 | Tra nhanh tồn kho trên biểu mẫu kiểm kê, chuyển kho |
+| p41 | Giới hạn đăng nhập sai theo địa chỉ IP (chặn 429, hết hạn, tắt giới hạn, cả khu quản trị hệ thống) |
+| p42 | Sổ cái được lưu: không dựng lại khi dữ liệu không đổi, dựng lại khi sửa bằng SQL hoặc bỏ ghi sổ, chi phí bổ sung vào 156, báo cáo đối chiếu kho và sổ cái |
+| p43 | Tiêu đề bảo mật HTTP, bắt buộc HTTPS (301, Host lạ, proxy), HSTS, cờ Secure của cookie, trang in chạy dưới CSP |
+| p44 | Biểu đồ SVG trên bảng điều khiển (12 tháng, thu chi, khách hàng, cơ cấu nhóm, tồn kho), không dùng script, phân quyền giá vốn |
+| p45 | Thuế TNDN: cài đặt thuế suất, tạm tính trên báo cáo KQKD, kết chuyển ghi 821/3334/421 |
+| p46 | Báo cáo: nút In / Lưu PDF, CSS in A4, xuất Excel vẫn chạy |
 | p37 | **Dữ liệu xấu**: trùng mã, XSS, số liệu bất hợp lý trên đơn hàng, xóa dữ liệu đang dùng, xuất quá tồn |
 | p38 | Hồ sơ nhân viên mở rộng |
 

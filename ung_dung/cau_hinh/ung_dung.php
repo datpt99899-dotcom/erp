@@ -12,7 +12,15 @@ return [
     'thoi_gian_het_phien_phut' => 120,
     'so_lan_sai_toi_da'        => 5,
     'thoi_gian_khoa_phut'      => 15,
+    // Số lần đăng nhập sai tối đa từ một địa chỉ IP trong khoảng thoi_gian_khoa_phut (0 = tắt)
+    'so_lan_sai_toi_da_theo_ip' => 20,
     'mat_khau_toi_thieu'       => 8,
+
+    // HTTPS. Khi chạy thật qua Internet: đặt bat_buoc_https = true (trong ung_dung.local.php) để mọi yêu cầu HTTP bị chuyển sang HTTPS (mã 301),
+    // cookie phiên luôn có cờ Secure và HSTS được bật. Đặt tin_cay_x_forwarded_proto = false nếu KHÔNG đứng sau reverse proxy / bộ cân bằng tải.
+    'bat_buoc_https'           => getenv('ERP_BAT_BUOC_HTTPS') === '1',
+    'cong_https'               => 443,
+    'tin_cay_x_forwarded_proto' => true,
 
     // Giao diện
     'so_dong_moi_trang'        => 50,

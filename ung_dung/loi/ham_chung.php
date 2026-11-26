@@ -25,7 +25,14 @@ function url(string $duong_dan = '/'): string
 function cau_hinh(string $khoa, mixed $mac_dinh = null): mixed
 {
     static $bo_nho = null;
-    $bo_nho ??= require GOC . '/ung_dung/cau_hinh/ung_dung.php';
+    if ($bo_nho === null) {
+        $bo_nho = require GOC . '/ung_dung/cau_hinh/ung_dung.php';
+        // Cấu hình riêng của máy chủ (không đưa lên git, không bị ghi đè khi nâng cấp): ung_dung.local.php trả về mảng ghi đè.
+        $rieng = GOC . '/ung_dung/cau_hinh/ung_dung.local.php';
+        if (is_file($rieng) && is_array($ghi_de = require $rieng)) {
+            $bo_nho = $ghi_de + $bo_nho;
+        }
+    }
     return $bo_nho[$khoa] ?? $mac_dinh;
 }
 
@@ -111,7 +118,7 @@ function ip_khach(): string
 function la_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        || (cau_hinh('tin_cay_x_forwarded_proto', true) && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 }
 
 function csrf_input(): string

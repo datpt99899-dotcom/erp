@@ -21,7 +21,7 @@ Xem mục "Bắt đầu nhanh" trong [README](README.md). Để có dữ liệu 
 
 ## Kiểm thử
 
-Mỗi thay đổi nghiệp vụ nên có kiểm tra tương ứng trong `kiem_thu/` (thêm bộ `pNN.sh` hoặc bổ sung bộ liên quan), gồm cả trường hợp bị từ chối: thiếu quyền, công ty khác, dữ liệu sai. Chạy `bash kiem_thu/chay_tat_ca.sh` trước khi gửi thay đổi; GitHub Actions cũng chạy bộ này cho mỗi pull request. Xem [docs/kiem-thu.md](docs/kiem-thu.md).
+Mỗi thay đổi nghiệp vụ nên có kiểm tra tương ứng trong `kiem_thu/` (thêm bộ `pNN.sh` hoặc bổ sung bộ liên quan), gồm cả trường hợp bị từ chối: thiếu quyền, công ty khác, dữ liệu sai. Chạy `bash kiem_thu/chay_tat_ca.sh` trước khi gửi thay đổi; GitHub Actions cũng chạy bộ này cho mỗi pull request. Xem [docs/kiem-thu.md](docs/kiem-thu.md). Phép tính thuần (giá vốn bình quân, thuế TNCN, thuế TNDN, chênh lệch tỷ giá) có kiểm thử đơn vị ở `kiem_thu/don_vi/` (`php kiem_thu/don_vi/chay.php`).
 
 ## Gửi pull request
 

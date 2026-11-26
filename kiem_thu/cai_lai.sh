@@ -8,4 +8,6 @@ rm -f "$ERP_DIR/luu_tru/da_cai_dat.lock" "$ERP_DIR/ung_dung/cau_hinh/co_so_du_li
 curl -s -c "$S/j_0" -b "$S/j_0" "$B/cai-dat" -o /dev/null
 PL 0 /cai-dat /cai-dat -d may_chu=127.0.0.1 -d cong=3306 -d ten_csdl="$ERP_DB" -d nguoi_dung="$APP_USER" -d mat_khau_csdl="$APP_PASS" \
   -d ten_dang_nhap=quantri -d ho_ten=QT -d mat_khau='Quantri@123' -d mat_khau_2='Quantri@123' -d cong_ty_mau=1 >/dev/null
+# Mọi bộ kiểm thử chạy từ cùng một IP: nới giới hạn đăng nhập sai theo IP (p41 tự đặt lại để kiểm thử riêng).
+sql "replace into cai_dat_he_thong (khoa, gia_tri) values ('so_lan_sai_toi_da_theo_ip','100000')"
 echo "Đã cài lại hệ thống kiểm thử (CSDL $ERP_DB)."

@@ -64,6 +64,19 @@ set_exception_handler(static function (\Throwable $loi): void {
     }
 });
 
+// Bắt buộc HTTPS: chuyển mọi yêu cầu HTTP sang HTTPS (chỉ chấp nhận tên miền hợp lệ trong Host, tránh chuyển hướng tới nơi khác).
+if (PHP_SAPI !== 'cli' && cau_hinh('bat_buoc_https', false) && !la_https()) {
+    $may = preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (!preg_match('/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/', (string) $may)) {
+        http_response_code(400);
+        exit('Yêu cầu không hợp lệ.');
+    }
+    $cong = (int) cau_hinh('cong_https', 443);
+    http_response_code(301);
+    header('Location: https://' . $may . ($cong !== 443 ? ':' . $cong : '') . (string) ($_SERVER['REQUEST_URI'] ?? '/'));
+    exit;
+}
+
 // Tiêu đề bảo mật HTTP. Script nội tuyến duy nhất được phép chạy nhờ mã dùng một lần (nonce).
 $GLOBALS['CSP_NONCE'] = rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=');
 if (!headers_sent()) {
@@ -73,8 +86,11 @@ if (!headers_sent()) {
     header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-" . $GLOBALS['CSP_NONCE'] . "'; "
         . "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; "
         . "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Resource-Policy: same-origin');
     if (la_https()) {
-        header('Strict-Transport-Security: max-age=31536000');
+        header('Strict-Transport-Security: max-age=31536000' . (cau_hinh('bat_buoc_https', false) ? '; includeSubDomains' : ''));
     }
 }
 

@@ -1,7 +1,9 @@
 <?php $url = '/bao-cao/' . $ma; $loc = $b['loc']; $dp = static fn($v, string $k): string => $k === 'tien' ? tien($v, false) : ($k === 'ty_le' ? e(number_format((float) $v, 1, ',', '.')) . '%' : ($k === 'sl' ? so_luong($v, 3) : ($k === 'so' ? so_luong($v, 0) : e($v)))); ?>
 <div class="tieu-de-trang"><div><div class="duong-dan-con"><a href="<?= e(url('/bao-cao')) ?>">Báo cáo</a></div><h1><?= e($b['tieu_de']) ?></h1></div>
   <span class="chu-phu nho"><?= count($b['dong']) ?> dòng</span>
-  <?php if (XacThuc::co_quyen('bao_cao.xuat')): ?><a class="nut nut-nho" download href="<?= e(url($url . '?' . http_build_query(array_merge($_GET, ['xuat' => 1])))) ?>">Xuất Excel</a><?php endif; ?></div>
+  <?php if (XacThuc::co_quyen('bao_cao.xuat')): ?><a class="nut nut-nho" download href="<?= e(url($url . '?' . http_build_query(array_merge($_GET, ['xuat' => 1])))) ?>">Xuất Excel</a><?php endif; ?>
+  <button type="button" class="nut nut-nho" data-in-trang>In / Lưu PDF</button></div>
+<p class="chi-khi-in"><?= e($b['tieu_de']) ?> — in lúc <?= e(date('H:i d/m/Y')) ?></p>
 <div class="bo-cuc-ds"><div class="chinh">
   <?php if (in_array('ky', $loc, true)): ?><p class="chu-phu nho">Kỳ: <?= e(ngay($tu)) ?> – <?= e(ngay($den)) ?></p><?php endif; ?>
   <div class="cuon-bang"><table class="bang"><thead><tr><?php foreach ($b['cot'] as $c): ?><th<?= $c[1] === 'ct' ? '' : ' class="so"' ?>><?= e($c[0]) ?></th><?php endforeach; ?></tr></thead><tbody>

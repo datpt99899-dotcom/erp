@@ -203,6 +203,7 @@ final class HeThongController extends Controller
             'so_ngay_dung_thu' => ['Số ngày dùng thử khi tự đăng ký', 'so'], 'dang_ky_toi_da_moi_gio' => ['Số lần đăng ký tối đa mỗi giờ từ một địa chỉ IP', 'so'],
             'thoi_gian_het_phien_phut' => ['Tự đăng xuất sau (phút không hoạt động)', 'so'], 'so_lan_sai_toi_da' => ['Số lần nhập sai mật khẩu trước khi khóa', 'so'],
             'thoi_gian_khoa_phut' => ['Thời gian khóa tài khoản (phút)', 'so'],
+            'so_lan_sai_toi_da_theo_ip' => ['Số lần đăng nhập sai tối đa từ một địa chỉ IP trong thời gian khóa (0 = tắt)', 'so'],
             'sao_luu_tu_dong' => ['Tự động sao lưu toàn hệ thống', 'co'], 'sao_luu_moi_gio' => ['Sao lưu tự động cách nhau (giờ, 1–720)', 'so'], 'sao_luu_giu_ban' => ['Số bản sao lưu tự động giữ lại (1–365)', 'so'],
         ];
         $loi = [];
@@ -212,7 +213,7 @@ final class HeThongController extends Controller
                 if ($kieu === 'co') {
                     $ghi[$k] = isset($_POST[$k]) ? '1' : '0';
                 } else {
-                    if (in_array($k, ['sao_luu_moi_gio', 'sao_luu_giu_ban'], true) && !isset($_POST[$k])) {
+                    if (in_array($k, ['sao_luu_moi_gio', 'sao_luu_giu_ban', 'so_lan_sai_toi_da_theo_ip'], true) && !isset($_POST[$k])) {
                         continue; // biểu mẫu cũ không gửi trường này: giữ nguyên giá trị hiện có
                     }
                     $gt = $this->nhap($k);

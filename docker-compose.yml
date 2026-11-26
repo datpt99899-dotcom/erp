@@ -1,0 +1,44 @@
+# Chạy cả hệ thống bằng một lệnh:  docker compose up --build
+# Mở http://localhost:8080  →  mã công ty: demo, tài khoản: admin, mật khẩu: Demo@12345
+# Đổi mật khẩu CSDL / cổng bằng tệp .env cạnh tệp này, ví dụ:  ERP_DB_PASS=mat-khau-manh  ERP_PORT=80
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: erp_db
+      MARIADB_USER: erp
+      MARIADB_PASSWORD: ${ERP_DB_PASS:-erp_matkhau}
+      MARIADB_ROOT_PASSWORD: ${ERP_DB_ROOT_PASS:-root_matkhau}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - erp_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ERP_DB_HOST: db
+      ERP_DB_NAME: erp_db
+      ERP_DB_USER: erp
+      ERP_DB_PASS: ${ERP_DB_PASS:-erp_matkhau}
+      # 1 = lần đầu chạy nạp dữ liệu mẫu 5 tháng; 0 = để trống rồi cài ở /cai-dat
+      ERP_NAP_DU_LIEU_MAU: ${ERP_NAP_DU_LIEU_MAU:-1}
+      # Khi đặt sau reverse proxy có HTTPS: ERP_BAT_BUOC_HTTPS=1
+      ERP_BAT_BUOC_HTTPS: ${ERP_BAT_BUOC_HTTPS:-0}
+    ports:
+      - "${ERP_PORT:-8080}:80"
+    volumes:
+      - erp_luu_tru:/var/www/html/luu_tru   # nhật ký, bản sao lưu, tệp tạm
+
+volumes:
+  erp_db:
+  erp_luu_tru:

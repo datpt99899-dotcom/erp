@@ -58,7 +58,7 @@ return [
             ['khoa' => 'bc_no_thu', 'ten' => 'Tuổi nợ phải thu', 'url' => '/bao-cao/tuoi-no-phai-thu', 'quyen' => 'bao_cao.xem'],
             ['khoa' => 'bc_no_tra', 'ten' => 'Tuổi nợ phải trả', 'url' => '/bao-cao/tuoi-no-phai-tra', 'quyen' => 'bao_cao.xem'],
         ]],
-        ['tieu_de' => 'Kho và giá vốn', 'muc' => [['khoa' => 'bc_nxt', 'ten' => 'Nhập – xuất – tồn', 'url' => '/bao-cao/nhap-xuat-ton', 'quyen' => 'bao_cao.xem'], ['khoa' => 'bc_gia_tri_ton', 'ten' => 'Giá trị tồn kho', 'url' => '/bao-cao/gia-tri-ton-kho', 'quyen' => 'bao_cao_gia_von.xem'], ['khoa' => 'bc_lai_gop', 'ten' => 'Lãi gộp theo mặt hàng', 'url' => '/bao-cao/lai-gop', 'quyen' => 'bao_cao_gia_von.xem']]],
+        ['tieu_de' => 'Kho và giá vốn', 'muc' => [['khoa' => 'bc_nxt', 'ten' => 'Nhập – xuất – tồn', 'url' => '/bao-cao/nhap-xuat-ton', 'quyen' => 'bao_cao.xem'], ['khoa' => 'bc_gia_tri_ton', 'ten' => 'Giá trị tồn kho', 'url' => '/bao-cao/gia-tri-ton-kho', 'quyen' => 'bao_cao_gia_von.xem'], ['khoa' => 'bc_lai_gop', 'ten' => 'Lãi gộp theo mặt hàng', 'url' => '/bao-cao/lai-gop', 'quyen' => 'bao_cao_gia_von.xem'], ['khoa' => 'bc_doi_chieu_kho', 'ten' => 'Đối chiếu kho và sổ cái', 'url' => '/bao-cao/doi-chieu-kho-so-cai', 'quyen' => 'ke_toan.xem']]],
         ['tieu_de' => 'Kế hoạch mua bán', 'muc' => [
             ['khoa' => 'bc_de_xuat_mua', 'ten' => 'Đề xuất mua hàng', 'url' => '/bao-cao/de-xuat-mua', 'quyen' => 'bao_cao.xem'],
             ['khoa' => 'bc_cho_giao', 'ten' => 'Đơn bán chờ giao', 'url' => '/bao-cao/don-cho-giao', 'quyen' => 'bao_cao.xem'],

@@ -1,0 +1,12 @@
+.git
+.github
+docs
+kiem_thu
+*.bat
+README.md
+CONTRIBUTING.md
+luu_tru/nhat_ky/*.log
+luu_tru/sao_luu/*.sql.gz
+luu_tru/tam/*.json
+luu_tru/da_cai_dat.lock
+ung_dung/cau_hinh/*.local.php

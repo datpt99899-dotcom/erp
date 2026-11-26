@@ -145,9 +145,14 @@ trait BaoCaoMoRong
                 $dong[] = ['   Thu nhập khác: ' . $x['ten'], (float) $x['tien']];
             }
         }
-        $dong[] = ['LÃI (LỖ) TRƯỚC THUẾ THU NHẬP DOANH NGHIỆP', $dt - $gv - $chi + $thu];
+        $lntt = $dt - $gv - $chi + $thu;
+        $suat = (float) CaiDatCongTy::lay('thue_suat_tndn');
+        $thue = $lntt > 0 ? round($lntt * $suat / 100, 2) : 0.0;
+        $dong[] = ['LÃI (LỖ) TRƯỚC THUẾ THU NHẬP DOANH NGHIỆP', $lntt];
+        $dong[] = ['   Thuế TNDN tạm tính (' . rtrim(rtrim(number_format($suat, 2, ',', ''), '0'), ',') . '% trên lãi trước thuế; lỗ thì không tính)', -$thue];
+        $dong[] = ['LỢI NHUẬN SAU THUẾ', $lntt - $thue];
         $cot = [['Chỉ tiêu', 'ct'], ['Số tiền', 'tien']];
-        return ['tieu_de' => 'Kết quả kinh doanh', 'cot' => $cot, 'dong' => $dong, 'tong' => [], 'loc' => ['ky'], 'ghi_chu' => 'Quản trị, không thay thế báo cáo tài chính. Chi phí và thu nhập khác lấy từ phiếu chi, phiếu thu đã ghi sổ có lý do thuộc nhóm "Chi khác", "Trả lương" hoặc "Thu khác"; tiền trả nhà cung cấp và nộp thuế không phải chi phí.'];
+        return ['tieu_de' => 'Kết quả kinh doanh', 'cot' => $cot, 'dong' => $dong, 'tong' => [], 'loc' => ['ky'], 'ghi_chu' => 'Quản trị, không thay thế báo cáo tài chính. Thuế TNDN là số tạm tính trên kỳ đang xem theo thuế suất ở Cài đặt công ty, chưa điều chỉnh chi phí không được trừ, ưu đãi hay chuyển lỗ; quyết toán thuế theo năm. Chi phí và thu nhập khác lấy từ phiếu chi, phiếu thu đã ghi sổ có lý do thuộc nhóm "Chi khác", "Trả lương" hoặc "Thu khác"; tiền trả nhà cung cấp và nộp thuế không phải chi phí.'];
     }
 
     private function nhat_ky_chung(string $tu, string $den): array
@@ -192,6 +197,30 @@ trait BaoCaoMoRong
         }
         return ['tieu_de' => 'Sổ cái tài khoản ' . $tk['ma'] . ' – ' . $tk['ten'], 'cot' => $cot, 'dong' => $dong, 'tong' => ['Cộng phát sinh', '', '', $sno, $sco, $du], 'loc' => ['ky', 'tk'], 'tk' => $tk['ma'],
                 'ghi_chu' => 'Số dư tính theo bên ' . ($tk['tinh_chat'] === 'no' ? 'Nợ (Nợ − Có)' : 'Có (Có − Nợ)') . '. Cột cuối của dòng cộng là số dư cuối kỳ.'];
+    }
+
+    private function doi_chieu_kho_so_cai(string $den): array
+    {
+        HachToan::dong_bo();
+        $ct = CongTyHienTai::bat_buoc();
+        $so_cai = (float) CoSoDuLieu::lay_gia_tri(
+            "SELECT COALESCE(SUM(d.no - d.co), 0) FROM but_toan_dong d JOIN but_toan b ON b.id = d.but_toan_id AND b.cong_ty_id = d.cong_ty_id
+               JOIN tai_khoan_ke_toan t ON t.id = d.tai_khoan_id AND t.cong_ty_id = d.cong_ty_id
+              WHERE d.cong_ty_id = ? AND t.ma = '156' AND b.ngay <= ?", [$ct, $den]);
+        $kho = 0.0;
+        foreach (KhoService::ton_den_ngay($den) as $x) {
+            $kho += round($x['so_luong'] * $x['gia_von'], 2);
+        }
+        $kho = round($kho, 2);
+        $lech = round($so_cai - $kho, 2);
+        $cot = [['Chỉ tiêu', 'ct'], ['Giá trị (đ)', 'tien']];
+        $dong = [['Số dư tài khoản 156 – Hàng hóa trên sổ cái', $so_cai], ['Giá trị tồn kho theo sổ kho (tồn × giá vốn bình quân)', $kho], ['Chênh lệch (sổ cái − kho)', $lech]];
+        $sai_so = max(1000.0, abs($kho) * 0.0001);
+        $ghi = abs($lech) <= $sai_so
+            ? 'KHỚP: sổ cái 156 bằng giá trị tồn kho tại ngày ' . date('d/m/Y', strtotime($den)) . (abs($lech) >= 1 ? ' (chênh ' . number_format(abs($lech), 0, ',', '.') . ' đ do làm tròn giá vốn bình quân, dưới 0,01%).' : '.')
+            : 'CHÊNH LỆCH ' . number_format(abs($lech), 0, ',', '.') . ' đ. Thường do: phiếu kho hoặc kiểm kê chưa ghi sổ, tồn kho nhập trực tiếp không qua chứng từ, hoặc chứng từ nhận hàng sửa sau khi ghi sổ.';
+        return ['tieu_de' => 'Đối chiếu kho và sổ cái 156 đến ' . date('d/m/Y', strtotime($den)), 'cot' => $cot, 'dong' => $dong, 'tong' => [], 'loc' => ['den'],
+                'ghi_chu' => $ghi . ' Chi phí bổ sung đã ghi sổ được tính vào cả hai vế (Nợ 156 / Có 642).'];
     }
 
     private function can_doi_phat_sinh(string $tu, string $den): array

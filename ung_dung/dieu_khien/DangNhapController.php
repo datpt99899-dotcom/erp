@@ -18,12 +18,22 @@ final class DangNhapController extends Controller
                 $this->chuyen_huong($kq['phai_doi_mat_khau'] ? '/tai-khoan/doi-mat-khau' : '/');
             }
             $loi = $kq['loi'];
+            $this->bao_chan_ip($kq);
             $ma = strtolower($this->nhap('ma_cong_ty'));
         }
         $this->hien('dang_nhap/dang_nhap', [
             'tieu_de' => 'Đăng nhập', 'ma_cong_ty' => $ma, 'ten_dang_nhap' => $tai_khoan, 'loi' => $loi,
             'cho_phep_dang_ky' => CaiDatHeThong::lay('cho_phep_tu_dang_ky', (string) cau_hinh('cho_phep_tu_dang_ky', 1)) === '1',
         ]);
+    }
+
+    /** Bị chặn theo IP: trả mã 429 kèm Retry-After. */
+    private function bao_chan_ip(array $kq): void
+    {
+        if (!empty($kq['bi_chan'])) {
+            http_response_code(429);
+            header('Retry-After: ' . (max(1, (int) CaiDatHeThong::lay('thoi_gian_khoa_phut', (string) cau_hinh('thoi_gian_khoa_phut', 15))) * 60));
+        }
     }
 
     public function dang_xuat(array $t): void
@@ -141,6 +151,7 @@ final class DangNhapController extends Controller
                 $this->chuyen_huong('/he-thong');
             }
             $loi = $kq['loi'];
+            $this->bao_chan_ip($kq);
         }
         $this->hien('dang_nhap/he_thong', ['tieu_de' => 'Đăng nhập quản trị hệ thống', 'loi' => $loi, 'ten_dang_nhap' => $tai_khoan]);
     }

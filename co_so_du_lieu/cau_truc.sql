@@ -104,6 +104,14 @@ CREATE TABLE IF NOT EXISTS `lan_dang_ky` (
   KEY `ix_ldk_ip` (`dia_chi_ip`,`ngay_tao`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `lan_dang_nhap_sai` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `dia_chi_ip` VARCHAR(45) NOT NULL,
+  `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_ldns_ip` (`dia_chi_ip`,`ngay_tao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `quyen` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `ma` VARCHAR(100) NOT NULL COMMENT 'Dạng phan_he.hanh_dong, ví dụ khach_hang.xem',

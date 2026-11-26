@@ -30,3 +30,4 @@ r=$(PL nv /tai-khoan/doi-mat-khau /tai-khoan/doi-mat-khau -d mat_khau_cu='Xem@12
 r=$(PL nv /tai-khoan/doi-mat-khau /tai-khoan/doi-mat-khau -d mat_khau_cu='SaiCu@1234' -d mat_khau_moi='Moi@123456' -d mat_khau_moi_2='Moi@123456'); eq "mật khẩu cũ sai bị từ chối" "${r%%|*}" 200
 r=$(PL nv /tai-khoan/doi-mat-khau /tai-khoan/doi-mat-khau -d mat_khau_cu='Xem@123456' -d mat_khau_moi='Moi@123456' -d mat_khau_moi_2='Khac@123456'); eq "hai lần nhập không khớp bị từ chối" "${r%%|*}" 200
 r=$(PL nv /tai-khoan/doi-mat-khau /tai-khoan/doi-mat-khau -d mat_khau_cu='Xem@123456' -d mat_khau_moi='Xem@123456' -d mat_khau_moi_2='Xem@123456'); echo "  [ghi nhận] đổi sang đúng mật khẩu cũ: mã ${r%%|*}"
+ketqua

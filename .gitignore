@@ -1,5 +1,6 @@
 # Cấu hình và dữ liệu cục bộ — không đưa lên git
 ung_dung/cau_hinh/co_so_du_lieu.local.php
+ung_dung/cau_hinh/ung_dung.local.php
 luu_tru/da_cai_dat.lock
 luu_tru/nhat_ky/*
 luu_tru/sao_luu/*

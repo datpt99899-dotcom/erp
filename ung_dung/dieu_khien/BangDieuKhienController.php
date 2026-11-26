@@ -58,7 +58,7 @@ final class BangDieuKhienController extends Controller
             $kq['thang'] = [];
             foreach (CoSoDuLieu::lay_tat_ca(
                 "SELECT DATE_FORMAT(d.ngay, '%Y-%m') AS thang, SUM(d.tong_thanh_toan - d.tong_tra_lai) AS tien FROM don_hang_khach d
-                  WHERE d.cong_ty_id = ? AND d.da_xoa = 0 AND d.trang_thai IN ($in) AND d.ngay >= DATE_SUB(?, INTERVAL 5 MONTH) AND $pv GROUP BY thang",
+                  WHERE d.cong_ty_id = ? AND d.da_xoa = 0 AND d.trang_thai IN ($in) AND d.ngay >= DATE_SUB(?, INTERVAL 11 MONTH) AND $pv GROUP BY thang",
                 array_merge([$ct, $dau_thang], $pts)
             ) as $m) {
                 $kq['thang'][$m['thang']] = (float) $m['tien'];
@@ -93,6 +93,12 @@ final class BangDieuKhienController extends Controller
                   WHERE d.cong_ty_id = ? AND d.da_xoa = 0 AND d.trang_thai IN ($in) AND d.ngay >= ? AND $pv GROUP BY kh.id, kh.ten ORDER BY tien DESC LIMIT 5",
                 array_merge([$ct, $dau_thang], $pts)
             );
+            $kq['doanh_thu_nhom'] = CoSoDuLieu::lay_tat_ca(
+                "SELECT COALESCE(n.ten, 'Chưa phân nhóm') AS ten, SUM(l.thanh_tien) AS tien FROM don_hang_khach_dong l JOIN don_hang_khach d ON d.id = l.don_hang_id AND d.cong_ty_id = l.cong_ty_id
+                   JOIN mat_hang m ON m.id = l.mat_hang_id AND m.cong_ty_id = l.cong_ty_id LEFT JOIN nhom_mat_hang n ON n.id = m.nhom_id AND n.cong_ty_id = m.cong_ty_id
+                  WHERE d.cong_ty_id = ? AND d.da_xoa = 0 AND d.trang_thai IN ($in) AND d.ngay >= ? AND $pv GROUP BY n.id, n.ten ORDER BY tien DESC",
+                array_merge([$ct, $dau_thang], $pts)
+            );
             $kq['top_hang'] = CoSoDuLieu::lay_tat_ca(
                 "SELECT m.id, m.ten, SUM(l.thanh_tien) AS tien, SUM(l.so_luong) AS sl FROM don_hang_khach_dong l JOIN don_hang_khach d ON d.id = l.don_hang_id AND d.cong_ty_id = l.cong_ty_id
                    JOIN mat_hang m ON m.id = l.mat_hang_id AND m.cong_ty_id = l.cong_ty_id
@@ -111,7 +117,7 @@ final class BangDieuKhienController extends Controller
             $kq['thu_chi'] = [];
             foreach (CoSoDuLieu::lay_tat_ca(
                 "SELECT DATE_FORMAT(p.ngay, '%Y-%m') AS thang, SUM(IF(p.loai = 'thu', p.so_tien, 0)) AS thu, SUM(IF(p.loai = 'chi', p.so_tien, 0)) AS chi FROM phieu_thu_chi p
-                  WHERE p.cong_ty_id = ? AND p.da_xoa = 0 AND p.da_ghi_so = 1 AND p.ngay >= DATE_SUB(?, INTERVAL 5 MONTH) AND $pv GROUP BY thang",
+                  WHERE p.cong_ty_id = ? AND p.da_xoa = 0 AND p.da_ghi_so = 1 AND p.ngay >= DATE_SUB(?, INTERVAL 11 MONTH) AND $pv GROUP BY thang",
                 array_merge([$ct, $dau_thang], $pts)
             ) as $m) {
                 $kq['thu_chi'][$m['thang']] = [(float) $m['thu'], (float) $m['chi']];
@@ -120,6 +126,14 @@ final class BangDieuKhienController extends Controller
         if (XacThuc::co_quyen('don_dat_ncc.xem')) {
             [$pv, $pts] = PhamViDuLieu::dieu_kien('d', 'chi_nhanh_id', ['nguoi_phu_trach_id', 'nguoi_tao_id']);
             $kq['don_ncc_cho_nhan'] = (int) CoSoDuLieu::lay_gia_tri("SELECT COUNT(*) FROM don_dat_ncc d WHERE d.cong_ty_id = ? AND d.da_xoa = 0 AND d.trang_thai = 'dang_xu_ly' AND $pv", array_merge([$ct], $pts));
+        }
+        if (XacThuc::co_quyen('phieu_kho.xem') && XacThuc::co_quyen('bao_cao_gia_von.xem')) {
+            // Giá trị tồn theo nhóm hàng (có giá vốn nên cần quyền xem giá vốn)
+            $kq['ton_nhom'] = CoSoDuLieu::lay_tat_ca(
+                'SELECT COALESCE(n.ten, \'Chưa phân nhóm\') AS ten, SUM(tk.so_luong * tk.gia_von) AS tien FROM ton_kho tk JOIN mat_hang m ON m.id = tk.mat_hang_id AND m.cong_ty_id = tk.cong_ty_id
+                   LEFT JOIN nhom_mat_hang n ON n.id = m.nhom_id AND n.cong_ty_id = m.cong_ty_id
+                  WHERE tk.cong_ty_id = ? AND m.da_xoa = 0 GROUP BY n.id, n.ten HAVING tien > 0 ORDER BY tien DESC', [$ct]
+            );
         }
         if (XacThuc::co_quyen('phieu_kho.xem')) {
             $kq['sap_het'] = CoSoDuLieu::lay_tat_ca(

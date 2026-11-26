@@ -47,6 +47,7 @@ Phạm vi áp dụng cho danh sách, báo cáo, bảng điều khiển và truy 
 |---|---|
 | Mật khẩu | Băm bcrypt; có thể buộc đổi mật khẩu ở lần đăng nhập đầu |
 | Khóa tài khoản | Sai 5 lần thì khóa 15 phút |
+| Giới hạn theo IP | Quá 20 lần đăng nhập sai từ một địa chỉ IP trong 15 phút thì mọi lần đăng nhập từ IP đó bị từ chối (mã 429, kể cả khi đúng mật khẩu) tới khi các lần sai cũ hết hạn; áp dụng cho cả đăng nhập công ty và quản trị hệ thống. Chỉnh ở **Cài đặt hệ thống** (0 là tắt). Chỉ dùng `REMOTE_ADDR`, không tin `X-Forwarded-For` (kiểm thử p41) |
 | Phiên | Hết hạn sau 120 phút không hoạt động; đổi mã phiên khi đăng nhập |
 | Hai khu vực | Công ty (`/dang-nhap`, kèm mã công ty) và hệ thống (`/he-thong/dang-nhap`) có phiên và bộ tuyến tách biệt |
 | Đăng ký công ty | Công ty tự đăng ký ở trạng thái chờ duyệt; quản trị hệ thống duyệt, khóa, gán gói, đặt hạn dùng; công ty hết hạn bị chặn |
@@ -60,6 +61,9 @@ Phạm vi áp dụng cho danh sách, báo cáo, bảng điều khiển và truy 
 | SQL injection | Truy vấn tham số hóa PDO, không nối chuỗi từ người dùng | xuyên suốt |
 | Truy cập chéo công ty | `cong_ty_id` tự gắn ở lớp Model | p3 |
 | Leo thang quyền / đoán địa chỉ | Kiểm quyền ở router; kiểm phạm vi trên từng bản ghi | p2, p6, từng phân hệ có mục "Phân quyền" |
+| Dò mật khẩu nhiều tài khoản từ một nguồn | Giới hạn đăng nhập sai theo địa chỉ IP (bảng `lan_dang_nhap_sai`) | p41 |
+| Truyền dữ liệu không mã hóa | `bat_buoc_https`: chuyển HTTP sang HTTPS (301), cookie phiên luôn `Secure`, HSTS kèm `includeSubDomains` | p43 |
+| Nhúng trang vào khung khác, đoán kiểu nội dung, lộ camera/micro | `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, CSP có nonce, `Cache-Control: no-store` | p43 |
 | Lộ tệp nhạy cảm | `.htaccess` chặn thư mục mã nguồn, nhật ký, sao lưu; chỉ `public/` phục vụ web | p6d |
 | Tệp tải lên độc hại | Kiểm tra loại và cấu trúc tệp nhập dữ liệu, tệp sao lưu | p25, p26 |
 | Ghi đè đồng thời | Khóa lạc quan `phien_ban` | p20c, nhiều bộ khác |
@@ -72,6 +76,18 @@ Mọi thao tác tạo, sửa, xóa, ghi sổ, đóng tháng được ghi vào b�
 
 `SaoLuu` tạo tệp SQL của riêng công ty (không lẫn dữ liệu công ty khác) và khôi phục lại có kiểm tra. Sao lưu tự động chạy khi có truy cập sau mỗi chu kỳ (giữ tối đa 3 bản tự động, không xóa bản tạo tay) hoặc qua lệnh `php tien_ich/sao_luu_tu_dong.php` đặt lịch ngoài. Xem kiểm thử p26, p28.
 
-## Việc nên làm trước khi đưa ra Internet
+## Đưa ra Internet
 
-Dự án chạy tốt trong mạng nội bộ. Cookie phiên đã đặt `SameSite=Lax`, `HttpOnly` và tự bật `Secure` khi chạy qua HTTPS. Để đưa lên môi trường thật, cần thêm: bắt buộc HTTPS, giới hạn tần suất đăng nhập theo địa chỉ IP (hiện chỉ khóa theo tài khoản), sao lưu ra ngoài máy chủ, và rà soát bảo mật độc lập.
+Dự án chạy tốt trong mạng nội bộ. Để chạy thật, tạo tệp `ung_dung/cau_hinh/ung_dung.local.php` (không đưa lên git, không bị ghi đè khi nâng cấp):
+
+```php
+<?php
+return [
+    'bat_buoc_https' => true,            // HTTP tự chuyển sang HTTPS, cookie Secure, HSTS
+    'tin_cay_x_forwarded_proto' => false, // đặt false nếu KHÔNG đứng sau reverse proxy / bộ cân bằng tải
+];
+```
+
+Cần có chứng chỉ HTTPS ở máy chủ web (hoặc proxy) trước khi bật. Các tiêu đề bảo mật còn lại luôn được gửi, không cần cấu hình.
+
+Còn cần làm ngoài phạm vi mã nguồn: sao lưu ra ngoài máy chủ (mã hóa), rà soát bảo mật độc lập, theo dõi nhật ký đăng nhập sai, và (với bán hàng thật) hóa đơn điện tử.

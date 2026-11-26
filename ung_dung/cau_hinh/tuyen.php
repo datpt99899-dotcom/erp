@@ -305,6 +305,7 @@ return static function (Router $r): void {
     // bao-cao
     $r->get('/bao-cao/lai-gop', 'BaoCaoController@chay', ['quyen' => 'bao_cao_gia_von.xem', 'co_dinh' => ['bao_cao' => 'lai-gop']]);
     $r->get('/bao-cao/gia-tri-ton-kho', 'BaoCaoController@chay', ['quyen' => 'bao_cao_gia_von.xem', 'co_dinh' => ['bao_cao' => 'gia-tri-ton-kho']]);
+    $r->get('/bao-cao/doi-chieu-kho-so-cai', 'BaoCaoController@chay', ['quyen' => 'ke_toan.xem', 'co_dinh' => ['bao_cao' => 'doi-chieu-kho-so-cai']]);
     $r->get('/bao-cao/doanh-thu-thang', 'BaoCaoController@chay', ['quyen' => 'bao_cao.xem', 'co_dinh' => ['bao_cao' => 'doanh-thu-thang']]);
     $r->get('/bao-cao/doanh-thu-nhan-vien', 'BaoCaoController@chay', ['quyen' => 'bao_cao.xem', 'co_dinh' => ['bao_cao' => 'doanh-thu-nhan-vien']]);
     $r->get('/bao-cao/mua-hang-ncc', 'BaoCaoController@chay', ['quyen' => 'bao_cao.xem', 'co_dinh' => ['bao_cao' => 'mua-hang-ncc']]);

@@ -26,6 +26,16 @@ final class KhoService
      * @return array<int,float> mat_hang_id => giá vốn đơn vị đã dùng cho dòng sổ
      * @throws KhoLoi nếu tồn không đủ
      */
+    /**
+     * Giá vốn bình quân gia quyền di động sau một lần nhập: (tồn × giá vốn cũ + nhập × đơn giá nhập) / (tồn + nhập).
+     * Tồn không dương (hết hàng hoặc âm) thì giá vốn mới là đơn giá nhập. Hàm thuần, không đọc CSDL.
+     */
+    public static function gia_von_binh_quan(float $ton, float $gia_von_cu, float $nhap, float $don_gia_nhap): float
+    {
+        $moi = round($ton + $nhap, 3);
+        return ($ton > 0 && $moi > 0) ? (($ton * $gia_von_cu) + ($nhap * $don_gia_nhap)) / $moi : $don_gia_nhap;
+    }
+
     public static function ap_dung(string $loai_ct, int $chung_tu_id, string $ngay, int $kho_id, array $dong, array $gia = []): array
     {
         $ct = CongTyHienTai::bat_buoc();
@@ -48,7 +58,7 @@ final class KhoService
             }
             if ($delta > 0) {
                 $don_gia = isset($gia[$mh]) ? max(0.0, (float) $gia[$mh]) : $gv;
-                $gv_moi = ($ton > 0 && $moi > 0) ? (($ton * $gv) + ($delta * $don_gia)) / $moi : $don_gia;
+                $gv_moi = self::gia_von_binh_quan($ton, $gv, $delta, $don_gia);
                 $dung = $don_gia;
             } else {
                 $gv_moi = $gv;
@@ -137,8 +147,7 @@ final class KhoService
             $sl = (float) $r['so_luong'];
             $gv = (float) $r['gia_von'];
             if ($sl > 0) {
-                $moi = $x['so_luong'] + $sl;
-                $x['gia_von'] = ($x['so_luong'] > 0 && $moi > 0) ? (($x['so_luong'] * $x['gia_von']) + ($sl * $gv)) / $moi : $gv;
+                $x['gia_von'] = self::gia_von_binh_quan($x['so_luong'], $x['gia_von'], $sl, $gv);
             } elseif ($sl == 0.0) {
                 $x['gia_von'] += $gv;
             }

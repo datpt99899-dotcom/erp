@@ -30,13 +30,14 @@ final class BaoCaoController extends Controller
         'chenh-lech-ty-gia' => ['Chênh lệch tỷ giá', 'Các phiếu thu, chi bằng ngoại tệ và lãi, lỗ do tỷ giá lúc thu, chi khác tỷ giá của đơn.'],
         'ket-qua-kinh-doanh' => ['Kết quả kinh doanh', 'Doanh thu thuần, giá vốn, lãi gộp, chi phí hoạt động và lãi (lỗ) trong kỳ.'],
         'gia-tri-ton-kho' => ['Giá trị tồn kho', 'Số lượng, giá vốn bình quân và giá trị tồn của từng mặt hàng theo kho.'],
+        'doi-chieu-kho-so-cai' => ['Đối chiếu kho và sổ cái', 'So sánh số dư tài khoản 156 trên sổ cái với giá trị tồn kho theo sổ kho, báo khớp hoặc lệch.'],
     ];
-    private const GIA_VON = ['lai-gop', 'gia-tri-ton-kho', 'ket-qua-kinh-doanh', 'ton-cham'];
+    private const GIA_VON = ['lai-gop', 'gia-tri-ton-kho', 'ket-qua-kinh-doanh', 'ton-cham', 'doi-chieu-kho-so-cai'];
 
     public function ds(array $t): void
     {
         $ds = array_filter(self::DANH_SACH, static fn(string $ma): bool => (!in_array($ma, self::GIA_VON, true) || XacThuc::co_quyen('bao_cao_gia_von.xem'))
-            && (!in_array($ma, ['nhat-ky-chung', 'so-cai', 'can-doi-phat-sinh', 'can-doi-ke-toan'], true) || XacThuc::co_quyen('ke_toan.xem'))
+            && (!in_array($ma, ['nhat-ky-chung', 'so-cai', 'can-doi-phat-sinh', 'can-doi-ke-toan', 'doi-chieu-kho-so-cai'], true) || XacThuc::co_quyen('ke_toan.xem'))
             && ($ma !== 'tong-hop-cham-cong' || XacThuc::co_quyen('tien_luong.xem')), ARRAY_FILTER_USE_KEY);
         $this->hien('bao_cao/ds', ['tieu_de' => 'Báo cáo', 'ds' => $ds]);
     }
@@ -57,6 +58,7 @@ final class BaoCaoController extends Controller
         $b = match ($ma) {
             'lai-gop' => $this->lai_gop($tu, $den),
             'gia-tri-ton-kho' => $this->gia_tri_ton($kho, KiemTra::ngay($this->nhap('den')) ? $this->nhap('den') : ''),
+            'doi-chieu-kho-so-cai' => $this->doi_chieu_kho_so_cai(KiemTra::ngay($this->nhap('den')) ? $this->nhap('den') : date('Y-m-d')),
             'tong-hop-cham-cong' => $this->tong_hop_cham_cong($tu, $den),
             'de-xuat-mua' => $this->de_xuat_mua(),
             'ton-cham' => $this->ton_cham(KiemTra::ngay($this->nhap('den')) ? $this->nhap('den') : date('Y-m-d')),

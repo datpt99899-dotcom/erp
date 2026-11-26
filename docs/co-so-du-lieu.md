@@ -1,6 +1,6 @@
 # Cơ sở dữ liệu
 
-87 bảng, MySQL 5.7+ / MariaDB 10.4+, bộ ký tự `utf8mb4`. Cấu trúc đầy đủ nằm ở `co_so_du_lieu/cau_truc.sql`; `co_so_du_lieu/nang_cap/` chứa các tệp nâng cấp tăng dần (002 đến 024) cho người đang dùng bản cũ.
+88 bảng, MySQL 5.7+ / MariaDB 10.4+, bộ ký tự `utf8mb4`. Cấu trúc đầy đủ nằm ở `co_so_du_lieu/cau_truc.sql`; `co_so_du_lieu/nang_cap/` chứa các tệp nâng cấp tăng dần (002 đến 025) cho người đang dùng bản cũ.
 
 ## Quy ước
 
@@ -28,7 +28,7 @@
 | Kế toán | `tai_khoan_ke_toan`, `but_toan`, `but_toan_dong` |
 | Nhân sự, lương, thuế | `nhan_vien`, `cham_cong`, `cau_hinh_luong`, `bang_luong(_dong)`, `nop_thue` |
 | CRM, việc | `co_hoi_ban_hang`, `giai_doan_co_hoi`, `su_kien_crm`, `loai_su_kien`, `cong_viec` |
-| Hệ thống | `nhat_ky`, `thong_bao`, `thong_bao_he_thong`, `day_so_chung_tu`, `bo_dem_chung_tu`, `cai_dat`, `cai_dat_he_thong`, `lich_su_truy_cap` |
+| Hệ thống | `nhat_ky`, `thong_bao`, `thong_bao_he_thong`, `lan_dang_nhap_sai`, `day_so_chung_tu`, `bo_dem_chung_tu`, `cai_dat`, `cai_dat_he_thong`, `lich_su_truy_cap` |
 
 ## Sơ đồ quan hệ: người dùng và phân quyền
 
@@ -155,7 +155,7 @@ erDiagram
     }
 ```
 
-`but_toan` sinh ra từ chứng từ (`nguon` khác `thu_cong`) được xóa và dựng lại mỗi lần đồng bộ sổ cái; bút toán nhập tay (`nguon = 'thu_cong'`) không bị đụng tới. Xem [ke-toan-hach-toan.md](ke-toan-hach-toan.md).
+`but_toan` sinh ra từ chứng từ (`nguon` khác `thu_cong`) được xóa và dựng lại khi dữ liệu nguồn đổi (so dấu vân tay lưu ở `cai_dat`, khóa `so_cai_dau_van_tay`); bút toán nhập tay (`nguon = 'thu_cong'`) không bị đụng tới. Xem [ke-toan-hach-toan.md](ke-toan-hach-toan.md).
 
 ## Lưu ý thiết kế
 

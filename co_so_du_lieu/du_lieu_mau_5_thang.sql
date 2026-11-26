@@ -55744,6 +55744,19 @@ INSERT INTO `vai_tro_quyen` VALUES
 (6,224);
 /*!40000 ALTER TABLE `vai_tro_quyen` ENABLE KEYS */;
 UNLOCK TABLES;
+--
+-- Table structure for table `lan_dang_nhap_sai`
+--
+
+DROP TABLE IF EXISTS `lan_dang_nhap_sai`;
+CREATE TABLE `lan_dang_nhap_sai` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `dia_chi_ip` VARCHAR(45) NOT NULL,
+  `ngay_tao` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_ldns_ip` (`dia_chi_ip`,`ngay_tao`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

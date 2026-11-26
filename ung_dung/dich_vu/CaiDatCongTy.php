@@ -13,6 +13,7 @@ final class CaiDatCongTy
         'so_ngay_bao_truoc_giao'  => '3',
         'so_ngay_bao_truoc_no'    => '7',
         'phuong_phap_gia_von'     => 'binh_quan',
+        'thue_suat_tndn'          => '20',
     ];
 
     /** @var array<int,array<string,string>> */

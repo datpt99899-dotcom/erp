@@ -10,6 +10,7 @@ final class CaiDatCongTyController extends Controller
         'chan_vuot_han_muc' => ['Khi vượt hạn mức công nợ', 'chon', ['canh_bao' => 'Chỉ cảnh báo', 'chan' => 'Chặn không cho ghi sổ']],
         'so_ngay_bao_truoc_giao' => ['Báo trước hạn giao hàng (ngày)', 'so', [0, 60]],
         'so_ngay_bao_truoc_no' => ['Báo trước hạn thanh toán (ngày)', 'so', [0, 60]],
+        'thue_suat_tndn' => ['Thuế suất thuế TNDN tạm tính (%)', 'so', [0, 100]],
         'phuong_phap_gia_von' => ['Phương pháp tính giá vốn', 'chon', ['binh_quan' => 'Bình quân gia quyền theo kho']],
     ];
 

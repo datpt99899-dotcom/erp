@@ -57,7 +57,7 @@ Hãy đổi các mật khẩu mẫu ngay khi dùng thật.
 - Các mục menu còn lại (CRM, sản xuất, lương, thuế…) mở trang "Sắp ra mắt".
 
 ## Nâng cấp từ bản cũ
-Chạy các tệp trong `co_so_du_lieu/nang_cap/` theo thứ tự (`002` đến `022_cham_cong.sql`, gồm `022_cham_cong` (chấm công), `021_ke_toan_so_cai` (kế toán sổ cái), `020_phieu_thu_chi_ngoai_te` (phiếu thu, chi ngoại tệ), `019_da_tien_te` (đa tiền tệ), `018_chup_ton_kho_dong_thang` (chụp tồn kho khi đóng tháng), `017_chi_phi_bo_sung` (chi phí bổ sung), `016_hoa_don_gtgt` (hóa đơn GTGT), `015_bang_gia` (bảng giá), `014_nop_thue` (nộp thuế), `013_tien_luong` (tiền lương), `012_san_xuat` (sản xuất), `011_cong_viec` (công việc), `010_crm` (CRM), `009_gia_von_dong_thang` (giá vốn, đóng tháng), `005_mua_hang`, `006_tra_hang`, `007_dieu_chinh_cong_no`, `008_chuyen_kho_kiem_ke`); chạy lại nhiều lần vẫn an toàn.
+Chạy các tệp trong `co_so_du_lieu/nang_cap/` theo thứ tự (`002` đến `025_gioi_han_dang_nhap_theo_ip.sql`; cách nhanh nhất là bấm đúp `NANG_CAP_CSDL.bat` hoặc chạy `php tien_ich/nang_cap_csdl.php`, hai cách này chạy tất cả các tệp theo thứ tự, an toàn khi chạy lại). Các tệp gồm: ( gồm `022_cham_cong` (chấm công), `021_ke_toan_so_cai` (kế toán sổ cái), `020_phieu_thu_chi_ngoai_te` (phiếu thu, chi ngoại tệ), `019_da_tien_te` (đa tiền tệ), `018_chup_ton_kho_dong_thang` (chụp tồn kho khi đóng tháng), `017_chi_phi_bo_sung` (chi phí bổ sung), `016_hoa_don_gtgt` (hóa đơn GTGT), `015_bang_gia` (bảng giá), `014_nop_thue` (nộp thuế), `013_tien_luong` (tiền lương), `012_san_xuat` (sản xuất), `011_cong_viec` (công việc), `010_crm` (CRM), `009_gia_von_dong_thang` (giá vốn, đóng tháng), `005_mua_hang`, `006_tra_hang`, `007_dieu_chinh_cong_no`, `008_chuyen_kho_kiem_ke`); chạy lại nhiều lần vẫn an toàn.
 
 ## Đổi tên hệ thống
 Sửa `ung_dung/cau_hinh/ung_dung.php` (khóa `ten_he_thong`) hoặc vào Quản trị hệ thống > Cài đặt.
@@ -168,9 +168,9 @@ Xóa tệp `luu_tru/da_cai_dat.lock` rồi mở `/cai-dat`. Dữ liệu cũ khô
 
 ## Giai đoạn 30 – Kế toán sổ cái
 - Menu Tiền → **Hệ thống tài khoản** (có sẵn 19 tài khoản theo thông lệ VN, thêm được tài khoản riêng) và **Bút toán**.
-- Bút toán **tự sinh** từ chứng từ đã ghi sổ (đơn bán, trả hàng, nhận hàng, giá vốn, phiếu thu chi, điều chỉnh công nợ, bảng lương, số dư đầu quỹ); mỗi lần xem sổ hệ thống dựng lại nên luôn khớp chứng từ, kể cả khi bỏ ghi sổ. Bút toán **nhập tay** phải cân Nợ = Có, được giữ nguyên.
+- Bút toán **tự sinh** từ chứng từ đã ghi sổ (đơn bán, trả hàng, nhận hàng, giá vốn, phiếu thu chi, điều chỉnh công nợ, bảng lương, số dư đầu quỹ); sổ được lưu và tự dựng lại khi chứng từ đổi (kể cả sửa trực tiếp bằng SQL hoặc bỏ ghi sổ) nên luôn khớp chứng từ, còn xem lại khi không đổi thì nhanh gấp khoảng 40 lần. Bút toán **nhập tay** phải cân Nợ = Có, được giữ nguyên.
 - Báo cáo: **Bảng cân đối kế toán** (tài sản = nợ phải trả + vốn, tính đến một ngày), **Sổ nhật ký chung**, **Sổ cái** theo tài khoản (có số dư lũy kế), **Bảng cân đối phát sinh** (kiểm tra Nợ = Có, lãi lỗ theo sổ cái). Phân quyền riêng `ke_toan`.
-- Giới hạn: đây là sổ cái quản trị đơn giản, kết chuyển làm bằng tay mỗi kỳ, bảng cân đối kế toán chưa theo mẫu thông tư; tài khoản 156 theo giá trị hóa đơn mua nên có thể lệch với báo cáo giá trị tồn kho (giá vốn bình quân); chi phí bổ sung giá vốn chưa vào sổ cái; thuế TNDN chưa tự sinh.
+- Giới hạn: đây là sổ cái quản trị đơn giản, kết chuyển làm bằng tay mỗi kỳ, bảng cân đối kế toán chưa theo mẫu thông tư; thuế TNDN chưa tự sinh. Tài khoản 156 được đối chiếu với báo cáo giá trị tồn kho ở **Báo cáo → Đối chiếu kho và sổ cái** (chi phí bổ sung đã vào sổ cái).
 - Nâng cấp từ bản cũ: chạy `co_so_du_lieu/nang_cap/021_ke_toan_so_cai.sql`.
 
 ## Giai đoạn 31 – Kế hoạch mua bán và kho

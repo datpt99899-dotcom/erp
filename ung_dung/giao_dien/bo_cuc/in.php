@@ -34,8 +34,12 @@
 </style>
 </head>
 <body>
-<div class="tren-man-hinh"><button type="button" onclick="window.print()">In phiếu</button><button type="button" onclick="window.close()" style="background:#555">Đóng</button></div>
+<div class="tren-man-hinh"><button type="button" id="nut-in">In phiếu</button><button type="button" id="nut-dong" style="background:#555">Đóng</button></div>
 <?= $noi_dung ?>
-<script>if (location.hash === '#in') { window.addEventListener('load', function () { window.print(); }); }</script>
+<script nonce="<?= e($GLOBALS['CSP_NONCE'] ?? '') ?>">
+document.getElementById('nut-in').addEventListener('click', function () { window.print(); });
+document.getElementById('nut-dong').addEventListener('click', function () { window.close(); });
+if (location.hash === '#in') { window.addEventListener('load', function () { window.print(); }); }
+</script>
 </body>
 </html>

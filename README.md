@@ -6,7 +6,7 @@
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL%2FMariaDB-10.4%2B-4479A1?logo=mysql&logoColor=white)
 ![Kiến trúc](https://img.shields.io/badge/MVC-không%20framework-7A1C2E)
-![Kiểm thử](https://img.shields.io/badge/kiểm%20thử%20tích%20hợp-1.231%20đạt-2F7D4A)
+![Kiểm thử](https://img.shields.io/badge/kiểm%20thử%20tích%20hợp-1.456%20đạt-2F7D4A)
 ![Giấy phép](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > Dự án cá nhân xây dựng theo từng giai đoạn (38 giai đoạn). Mục tiêu: hiểu sâu nghiệp vụ doanh nghiệp thương mại Việt Nam và tự tay dựng toàn bộ nền tảng: định tuyến, phân quyền, đa công ty, tồn kho, công nợ, hạch toán, lương, thuế, báo cáo, mà không dựa vào framework.
@@ -30,12 +30,12 @@
 
 | | |
 |---|---|
-| **Quy mô** | hơn 20.000 dòng PHP (248 tệp), 87 bảng, 374 tuyến đường, 227 quyền chi tiết |
+| **Quy mô** | hơn 20.000 dòng PHP (248 tệp), 88 bảng, 375 tuyến đường, 227 quyền chi tiết |
 | **Đa công ty** | nhiều công ty dùng chung một CSDL, tách bằng `cong_ty_id`, mỗi công ty nhiều chi nhánh và kho |
 | **Nghiệp vụ liền mạch** | đơn hàng → xuất kho → hóa đơn GTGT → thu tiền → công nợ → sổ cái → báo cáo tài chính |
 | **Kế toán** | hạch toán tự động từ chứng từ (theo hệ thống tài khoản Việt Nam), sổ cái, bảng cân đối, kết quả kinh doanh, kết chuyển, khóa sổ |
 | **Nhân sự** | chấm công, bảng lương có bảo hiểm và thuế TNCN lũy tiến, nộp thuế |
-| **Kiểm thử** | 39 bộ kiểm thử tích hợp chạy qua HTTP thật, 1.231 kiểm tra, tự chạy bằng GitHub Actions (xem [Kiểm thử](#kiểm-thử)) |
+| **Kiểm thử** | 44 bộ kiểm thử tích hợp chạy qua HTTP thật cùng bộ kiểm thử đơn vị cho các phép tính, 1.456 kiểm tra, tự chạy bằng GitHub Actions (xem [Kiểm thử](#kiểm-thử)) |
 | **Dữ liệu mẫu** | công ty phân phối văn phòng phẩm, 5 tháng hoạt động, gần 1.300 đơn bán, nạp bằng chính các biểu mẫu của hệ thống |
 
 ## Ảnh chụp màn hình
@@ -73,8 +73,8 @@ Phần này dành cho người xem mã nguồn. Chi tiết ở [docs/kien-truc.m
 - **Đa công ty an toàn**: lớp `Model` cơ sở tự thêm điều kiện `cong_ty_id` vào mọi truy vấn; công ty này không thể đọc hoặc ghi dữ liệu công ty khác (có kiểm thử riêng).
 - **Phân quyền hai tầng**: quyền theo hành động (`phan_he.hanh_dong`, đồng bộ từ một tệp cấu hình) và phạm vi dữ liệu theo vai trò (`PhamViDuLieu`), áp cho cả danh sách, báo cáo và bảng điều khiển.
 - **Toàn vẹn dữ liệu**: giao dịch CSDL khi ghi sổ, khóa lạc quan bằng cột `phien_ban`, xóa mềm, khóa sổ theo tháng, không cho tồn kho âm, nhật ký thao tác cho mọi thay đổi quan trọng.
-- **Hạch toán tự động, có thể dựng lại**: sổ cái được dựng từ chứng từ đã ghi sổ (`HachToan::dong_bo`), nên sửa quy tắc là sổ tự đúng lại; bút toán thủ công được giữ nguyên. Xem [docs/ke-toan-hach-toan.md](docs/ke-toan-hach-toan.md).
-- **Bảo mật**: băm mật khẩu, khóa tài khoản khi đăng nhập sai nhiều lần, mã CSRF cho mọi biểu mẫu, thoát ký tự đầu ra, bộ làm sạch dữ liệu đầu vào, đổi mã phiên khi đăng nhập, tách khu quản trị hệ thống khỏi khu công ty.
+- **Hạch toán tự động, có thể dựng lại**: sổ cái được dựng từ chứng từ đã ghi sổ (`HachToan::dong_bo`), nên sửa quy tắc là sổ tự đúng lại; sổ được lưu và chỉ dựng lại khi dữ liệu nguồn đổi (so checksum), nhanh gấp khoảng 40 lần khi xem lại; có báo cáo đối chiếu tài khoản 156 với giá trị tồn kho; bút toán thủ công được giữ nguyên. Xem [docs/ke-toan-hach-toan.md](docs/ke-toan-hach-toan.md).
+- **Bảo mật**: băm mật khẩu, khóa tài khoản và giới hạn theo địa chỉ IP khi đăng nhập sai nhiều lần, mã CSRF cho mọi biểu mẫu, thoát ký tự đầu ra, bộ làm sạch dữ liệu đầu vào, đổi mã phiên khi đăng nhập, tách khu quản trị hệ thống khỏi khu công ty, tiêu đề bảo mật HTTP (CSP có nonce, HSTS, Permissions-Policy...) và tùy chọn bắt buộc HTTPS.
 - **Giao diện kiểu 1C**: thanh bên, tìm nhanh, bộ lọc, màu đỏ đô và xanh cây; JavaScript thuần (khoảng 500 dòng), không thư viện.
 - **Kiểm thử tích hợp**: bộ kiểm thử bash + curl đăng nhập và thao tác như người dùng thật, kiểm tra cả mã trạng thái, nội dung trang và số liệu trong CSDL.
 
@@ -119,6 +119,18 @@ bash kiem_thu/chay_tat_ca.sh
 
 Chi tiết cách chạy và nội dung từng bộ: [docs/kiem-thu.md](docs/kiem-thu.md).
 
+## Chạy bằng Docker
+
+```bash
+docker compose up --build
+```
+
+Mở http://localhost:8080; lần đầu hệ thống tự cài và nạp dữ liệu mẫu (đăng nhập `admin` của công ty `demo`). Cấu hình qua biến môi trường; tệp `co_so_du_lieu.local.php` nếu có sẽ được ưu tiên. Lưu ý: cấu hình Docker chưa được dựng thử trong môi trường phát triển này.
+
+## In và xuất báo cáo
+
+Mọi báo cáo có nút **Xuất Excel** và **In / Lưu PDF** (hộp thoại in của trình duyệt, khổ A4 ngang, lặp tiêu đề cột mỗi trang).
+
 ## Cấu trúc thư mục
 
 ```
@@ -153,15 +165,17 @@ Tên thư mục, bảng và cột dùng tiếng Việt không dấu, snake_case,
 | [Dữ liệu mẫu](docs/du-lieu-mau.md) | Kịch bản 5 tháng và cách nạp |
 | [Kiểm thử](docs/kiem-thu.md) | Cách chạy, phạm vi từng bộ kiểm thử |
 | [Cài đặt và nhật ký phát triển](docs/cai-dat-va-nhat-ky-phat-trien.md) | Cài trên XAMPP, từng giai đoạn phát triển |
+| [Bộ tài liệu BA](docs/ba/README.md) | 14 tài liệu phân tích nghiệp vụ: yêu cầu, BPMN, use case, ERD, SRS, user story, UAT |
 
 ## Giới hạn đã biết
 
 Dự án phục vụ học tập và trình diễn năng lực, chưa phải sản phẩm thương mại:
 
 - Chưa có tồn kho theo lô và hạn dùng, giá vốn FIFO, hóa đơn điện tử kết nối cơ quan thuế.
-- Tờ khai chỉ tính GTGT và TNCN; thuế TNDN chưa được tự tính (chỉ ghi nhận khi nộp).
-- Tài khoản 156 trên sổ cái chưa được đối chiếu tự động với báo cáo giá trị tồn kho.
-- Chưa kiểm thử tải (nhiều người dùng đồng thời) và chưa có kiểm thử đơn vị cho từng lớp; kiểm thử hiện là kiểm thử tích hợp qua HTTP.
+- Tờ khai chỉ tính GTGT và TNCN; thuế TNDN chỉ là ước tính quản trị (20% lãi trước thuế, cấu hình được), chưa điều chỉnh chi phí không được trừ hay chuyển lỗ.
+- Sổ cái được lưu và chỉ dựng lại khi chứng từ đổi (checksum dữ liệu nguồn), nhưng mỗi lần dựng vẫn là dựng lại toàn bộ công ty, chưa dựng tăng dần.
+- Chưa có đánh giá bảo mật độc lập; muốn chạy thật cần bật HTTPS (`bat_buoc_https`), đặt sao lưu ra ngoài máy chủ và có hóa đơn điện tử.
+- Chưa kiểm thử tải (nhiều người dùng đồng thời); kiểm thử đơn vị mới phủ các phép tính thuần (giá vốn, thuế, tỷ giá), còn lại là kiểm thử tích hợp qua HTTP.
 - Đóng tháng chỉ cho đóng liên tiếp từ tháng trước tháng hiện tại, nên dữ liệu mẫu chưa đóng tháng nào.
 
 ## English summary

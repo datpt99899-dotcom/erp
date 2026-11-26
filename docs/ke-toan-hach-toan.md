@@ -15,10 +15,11 @@ flowchart LR
     BT --> KQKD["Kết quả kinh doanh"]
 ```
 
-- Mỗi lần xem sổ cái hoặc báo cáo tài chính, bút toán tự sinh được dựng lại từ chứng từ **đang ở trạng thái ghi sổ**. Bỏ ghi sổ một phiếu thì bút toán của nó biến mất theo (kiểm thử p31e).
+- Bút toán tự sinh được dựng từ chứng từ **đang ở trạng thái ghi sổ**. Bỏ ghi sổ một phiếu thì bút toán của nó biến mất theo (kiểm thử p31e).
+- Sổ được **lưu**, không dựng lại mỗi lần xem: mỗi lần mở sổ hoặc báo cáo, hệ thống tính một dấu vân tay (checksum) các cột chứng từ mà quy tắc hạch toán dùng và so với dấu đã lưu. Trùng thì dùng sổ đã lưu; khác (chứng từ đổi, bỏ ghi sổ, sửa trực tiếp bằng SQL, khôi phục sao lưu, hoặc bút toán tự sinh bị xóa) thì dựng lại. Dữ liệu mẫu: dựng lại mất khoảng 2 giây, dùng sổ đã lưu khoảng 0,05 giây (kiểm thử p42). Sửa quy tắc hạch toán thì tăng `HachToan::PHIEN_BAN_QUY_TAC` để mọi công ty dựng lại một lần.
 - Bút toán chỉ được tạo khi tổng Nợ bằng tổng Có; chứng từ lệch sẽ bị bỏ qua thay vì làm sai sổ.
 - Bút toán nhập tay được giữ nguyên, có thể sửa và xóa riêng.
-- Ưu điểm: sửa một quy tắc hạch toán là toàn bộ sổ tự đúng theo. Đánh đổi: tính lại mỗi lần xem, phù hợp quy mô vừa và nhỏ như dữ liệu mẫu (gần 4.000 bút toán).
+- Ưu điểm: sửa một quy tắc hạch toán là toàn bộ sổ tự đúng theo. Đánh đổi: mỗi lần dữ liệu đổi thì dựng lại toàn bộ sổ của công ty (chưa dựng tăng dần) và việc tính dấu vân tay quét các bảng nguồn, phù hợp quy mô vừa và nhỏ như dữ liệu mẫu (gần 4.000 bút toán).
 
 ## Hệ thống tài khoản
 
@@ -33,6 +34,8 @@ Hệ thống tài khoản rút gọn theo kế toán doanh nghiệp Việt Nam, 
 | 156 | Hàng hóa | Tài sản | Nợ |
 | 331 | Phải trả cho người bán | Nợ phải trả | Có |
 | 334 | Phải trả người lao động | Nợ phải trả | Có |
+| 3334 | Thuế thu nhập doanh nghiệp phải nộp | Nợ phải trả | Có |
+| 821 | Chi phí thuế TNDN | Chi phí | Nợ |
 | 3331 | Thuế GTGT phải nộp | Nợ phải trả | Có |
 | 3335 | Thuế thu nhập cá nhân | Nợ phải trả | Có |
 | 3383 | Bảo hiểm xã hội | Nợ phải trả | Có |
@@ -59,6 +62,7 @@ Người dùng có thể thêm tài khoản riêng; tài khoản hệ thống kh
 | Trả lại hàng nhà cung cấp | 331 | 156, 133 |
 | Xuất kho bán hàng: giá vốn | 632 | 156 |
 | Nhập lại hàng khách trả: hoàn giá vốn | 156 | 632 |
+| Chi phí bổ sung đã ghi sổ (vận chuyển, bốc xếp) cộng vào giá hàng tồn | 156 | 642 |
 | Nhập kho khác, kiểm kê thừa | 156 | 411 (phiếu kho) hoặc 711 (kiểm kê, chuyển kho) |
 | Xuất kho khác, kiểm kê thiếu | 811 | 156 |
 | Phiếu thu từ khách | 111 / 112 | 131 (giá trị công nợ), 515 nếu có lãi tỷ giá |
@@ -107,6 +111,11 @@ Với bộ dữ liệu mẫu 5 tháng, những điều sau được xác nhận 
 - Mọi bút toán có tổng Nợ bằng tổng Có.
 - Công nợ phải thu trên sổ cái (131) trùng với báo cáo công nợ khách hàng, phải trả (331) trùng với báo cáo công nợ nhà cung cấp.
 
-Lưu ý: tài khoản 156 trên sổ cái chưa được đối chiếu tự động với báo cáo giá trị tồn kho (tồn nhập đầu kỳ và kiểm kê có thể lệch), đây là một hạn chế đã biết.
+**Đối chiếu kho và sổ cái:** báo cáo *Đối chiếu kho và sổ cái* (menu Báo cáo, cần quyền kế toán) so số dư tài khoản 156 với giá trị tồn kho dựng từ sổ kho tại một ngày, báo KHỚP hoặc CHÊNH LỆCH. Trên dữ liệu mẫu hai số khớp ở mọi cuối tháng (chênh dưới 1 đồng ở các mốc tháng, khoảng 15 nghìn đồng trên 436 triệu ở hiện tại do làm tròn giá vốn bình quân). Nguyên nhân từng gây lệch 66.060.000 đ là chi phí bổ sung cộng vào giá vốn tồn kho nhưng chưa vào sổ cái; nay được hạch toán Nợ 156 / Có 642 (giả định khoản chi đã được ghi nhận vào 642 qua phiếu chi chi phí).
 
 Các bộ kiểm thử p31 (sổ cái), p29 (tỷ giá), p18 và p19 (lương, thuế) kiểm tra từng quy tắc ở trên.
+
+
+## Thuế thu nhập doanh nghiệp (tạm tính)
+
+Thuế suất đặt ở *Cài đặt công ty* (`thue_suat_tndn`, mặc định 20%, từ 0 đến 100). Báo cáo kết quả kinh doanh hiện thuế TNDN tạm tính và lợi nhuận sau thuế (chỉ là ước tính quản trị, không ghi sổ). Khi kết chuyển cuối kỳ có lãi và chọn "ghi nhận thuế", hệ thống ghi thêm Nợ 821 / Có 3334 rồi kết chuyển 821, chỉ phần lãi sau thuế vào 421. Đây là ước tính: chưa điều chỉnh chi phí không được trừ hay chuyển lỗ.
